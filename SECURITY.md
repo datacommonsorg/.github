@@ -13,4 +13,8 @@ To help us address the issue as quickly as possible, please include the followin
 - Step-by-step instructions (or a proof-of-concept script) to reproduce the issue.
 - Any details about the environment or configuration where the issue was found.
 
+## General Questions & Support
+
+For non-security bugs or feature requests, please open an issue in the relevant repository. For general inquiries or questions about Data Commons, you can reach our team at [support@datacommons.org](mailto:support@datacommons.org) (please use [https://goo.gl/vulnz](https://goo.gl/vulnz) rather than email for any sensitive vulnerability details).
+
 We appreciate your help in keeping Data Commons secure!
