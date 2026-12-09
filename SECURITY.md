@@ -2,7 +2,9 @@
 
 ## Reporting a Vulnerability
 
-Please report any security vulnerabilities by emailing us at [support@datacommons.org](mailto:support@datacommons.org). Please do not open a public issue or pull request. We will acknowledge receipt of your report within 48 hours and keep you updated on the progress of our investigation.
+To report a security vulnerability, please use [https://goo.gl/vulnz](https://goo.gl/vulnz) (Google's Vulnerability Reward Program). Please do not open a public GitHub issue or pull request.
+
+We use [https://goo.gl/vulnz](https://goo.gl/vulnz) for intake and triage. The Google Security Team will respond within 5 working days of your report. For valid issues, we coordinate disclosure on GitHub (including using a GitHub Security Advisory when necessary).
 
 ### What to Include in the Report
 
