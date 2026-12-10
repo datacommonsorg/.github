@@ -8,7 +8,7 @@ When submitting your report on the Google Bug Hunters site:
 
 1. Select **Report Security Vulnerability**.
 2. In the **Bug location** step, choose **OSS VRP** for issues in a Data Commons open source repository (or **Google VRP** for issues affecting the hosted `datacommons.org` service).
-3. Enter the affected GitHub repository URL (for example, `https://github.com/datacommonsorg/<repo>`) or `datacommons.org` URL.
+3. Enter the affected GitHub repository URL (for example, `https://github.com/datacommonsorg/<repo>`) or the `datacommons.org` URL.
 
 The Google Security Team handles initial triage and will respond within 5 working days. For valid reports, we coordinate fixes and disclosure on GitHub (using a GitHub Security Advisory when appropriate).
 
