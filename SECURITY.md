@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities through Google's Vulnerability Reward Program at [https://goo.gl/vulnz](https://goo.gl/vulnz) rather than opening a public GitHub issue or pull request.
+Please report security vulnerabilities through Google's Open Source Software Vulnerability Reward Program (OSS VRP) at [https://goo.gl/vulnz](https://goo.gl/vulnz) rather than opening a public GitHub issue or pull request. See [program rules here](https://bughunters.google.com/about/rules/open-source/google-open-source-software-vulnerability-reward-program-rules).
 
 When submitting your report on the Google Bug Hunters site:
 
