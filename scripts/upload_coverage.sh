@@ -72,7 +72,8 @@ done
 (( ${#reports[@]} > 0 )) || skip "no coverage reports"
 
 reporter="$(mktemp)"
-trap 'rm -f "$reporter"' EXIT
+merged=""
+trap 'rm -f "$reporter" ${merged:+"$merged"}' EXIT
 curl -fsSL --retry 3 -o "$reporter" "$REPORTER_URL" \
   || skip "reporter download failed"
 echo "$REPORTER_SHA512  $reporter" | sha512sum --check --status \
@@ -89,8 +90,100 @@ function upload_report {
     "${prefix[@]}" || fail "report $report"
 }
 
+# Merges same-format Cobertura or JaCoCo XML reports (applying any :<prefix>)
+# into $1 so the reporter uploads a single complete report without --partial or
+# a commit-wide `final` call. Concurrent CI jobs for different languages (e.g.
+# Python and Java) otherwise race when their `final` calls overlap. Exits 1 if
+# python3 is unavailable, formats are mixed/unsupported, or a JaCoCo file
+# appears twice, letting the caller fall back to --partial + final.
+function merge_xml_reports {
+  local out="$1"
+  shift
+  command -v python3 > /dev/null 2>&1 || return 1
+  python3 - "$out" "$@" << 'EOF'
+import sys
+import xml.etree.ElementTree as ET
+
+
+def detect_format(root):
+  if root.tag == "coverage" and root.get("line-rate") is not None:
+    return "cobertura"
+  if root.tag == "report":
+    return "jacoco"
+  return None
+
+
+def merge_cobertura(entries):
+  out = ET.Element("coverage")
+  packages = ET.SubElement(out, "packages")
+  covered = valid = 0
+  for root, prefix in entries:
+    covered += int(root.get("lines-covered") or 0)
+    valid += int(root.get("lines-valid") or 0)
+    for pkg in root.findall(".//package"):
+      if prefix:
+        for cls in pkg.findall(".//class"):
+          cls.set("filename", prefix + cls.get("filename", ""))
+      packages.append(pkg)
+  out.set("line-rate", f"{covered / valid:.6f}" if valid else "0")
+  return out
+
+
+def merge_jacoco(entries):
+  out = ET.Element("report", {"name": "merged"})
+  seen = set()
+  for root, prefix in entries:
+    base = prefix.rstrip("/")
+    for pkg in root.findall("package"):
+      name = pkg.get("name", "")
+      if base:
+        name = f"{base}/{name}" if name else base
+        pkg.set("name", name)
+      for sf in pkg.findall("sourcefile"):
+        key = (name, sf.get("name", ""))
+        if key in seen:
+          return None
+        seen.add(key)
+      out.append(pkg)
+  return out
+
+
+def main():
+  out_path = sys.argv[1]
+  entries = []
+  fmt = None
+  for spec in sys.argv[2:]:
+    path, _, prefix = spec.partition(":")
+    try:
+      root = ET.parse(path).getroot()
+    except ET.ParseError:
+      return 1
+    report_fmt = detect_format(root)
+    if report_fmt is None or (fmt is not None and report_fmt != fmt):
+      return 1
+    fmt = report_fmt
+    entries.append((root, prefix))
+
+  merged = (
+      merge_cobertura(entries) if fmt == "cobertura" else merge_jacoco(entries)
+  )
+  if merged is None:
+    return 1
+  ET.ElementTree(merged).write(
+      out_path, encoding="utf-8", xml_declaration=True
+  )
+  return 0
+
+
+sys.exit(main())
+EOF
+}
+
 if (( ${#reports[@]} == 1 )); then
   upload_report "${reports[0]}"
+elif merged="$(mktemp)" && merge_xml_reports "$merged" "${reports[@]}"; then
+  echo "Merged ${#reports[@]} coverage reports into a single upload"
+  upload_report "$merged"
 else
   for report in "${reports[@]}"; do
     upload_report "$report" --partial
