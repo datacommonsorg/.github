@@ -30,12 +30,15 @@
 #                          Secret Manager when CODACY_SECRET_NAME is set.
 #   CODACY_SECRET_NAME     Secret that holds the token.
 #   CODACY_SECRET_PROJECT  Project of that secret (default: datcom-ci).
+#   SHARED_COVERAGE_SCRIPTS_URL  Base URL for fetching merge_coverage.py when
+#                          this script is run standalone (default: .github main).
 
 set -uo pipefail
 
 readonly REPORTER_VERSION="14.1.3"
 readonly REPORTER_SHA512="73a6c93fc5db509fd0423d6e545759c3f61d8360ee12054e32a9277daab6add0da6c6639248f6ed6c0042366440293ebc0b6144325aef52c5d3d4b230d65eb17"
 readonly REPORTER_URL="https://github.com/codacy/codacy-coverage-reporter/releases/download/${REPORTER_VERSION}/codacy-coverage-reporter-linux"
+readonly DEFAULT_SCRIPTS_URL="https://raw.githubusercontent.com/datacommonsorg/.github/main/scripts"
 
 function skip {
   echo "Codacy upload skipped: $1"
@@ -71,8 +74,9 @@ for report in "$@"; do
 done
 (( ${#reports[@]} > 0 )) || skip "no coverage reports"
 
-reporter="$(mktemp)"
-trap 'rm -f "$reporter"' EXIT
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+reporter="$tmp_dir/codacy-coverage-reporter"
 curl -fsSL --retry 3 -o "$reporter" "$REPORTER_URL" \
   || skip "reporter download failed"
 echo "$REPORTER_SHA512  $reporter" | sha512sum --check --status \
@@ -89,9 +93,33 @@ function upload_report {
     "${prefix[@]}" || fail "report $report"
 }
 
+# Merges same-format Cobertura or JaCoCo XML reports (applying any :<prefix>)
+# into $1 using merge_coverage.py (sibling file if present, else fetched from
+# SHARED_COVERAGE_SCRIPTS_URL). Uploading one complete report avoids --partial
+# and a commit-wide `final` call, which otherwise race when concurrent CI jobs
+# upload different languages for the same commit. Returns 1 on any failure so
+# the caller falls back to --partial + final.
+function merge_xml_reports {
+  local out="$1"
+  shift
+  command -v python3 > /dev/null 2>&1 || return 1
+  local script
+  script="$(dirname "${BASH_SOURCE[0]}")/merge_coverage.py"
+  if [[ ! -f "$script" ]]; then
+    local base_url="${SHARED_COVERAGE_SCRIPTS_URL:-$DEFAULT_SCRIPTS_URL}"
+    script="$tmp_dir/merge_coverage.py"
+    curl -fsSL --retry 3 -o "$script" "$base_url/merge_coverage.py" || return 1
+  fi
+  python3 "$script" "$out" "$@"
+}
+
 if (( ${#reports[@]} == 1 )); then
   upload_report "${reports[0]}"
+elif merge_xml_reports "$tmp_dir/merged.xml" "${reports[@]}"; then
+  echo "Merged ${#reports[@]} coverage reports into a single upload"
+  upload_report "$tmp_dir/merged.xml"
 else
+  echo "Could not merge coverage reports; uploading individually"
   for report in "${reports[@]}"; do
     upload_report "$report" --partial
   done
