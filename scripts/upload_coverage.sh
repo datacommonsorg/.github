@@ -74,10 +74,9 @@ for report in "$@"; do
 done
 (( ${#reports[@]} > 0 )) || skip "no coverage reports"
 
-reporter="$(mktemp)"
-merged=""
-merger_tmp=""
-trap 'rm -f "$reporter" ${merged:+"$merged"} ${merger_tmp:+"$merger_tmp"}' EXIT
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+reporter="$tmp_dir/codacy-coverage-reporter"
 curl -fsSL --retry 3 -o "$reporter" "$REPORTER_URL" \
   || skip "reporter download failed"
 echo "$REPORTER_SHA512  $reporter" | sha512sum --check --status \
@@ -108,20 +107,19 @@ function merge_xml_reports {
   script="$(dirname "${BASH_SOURCE[0]}")/merge_coverage.py"
   if [[ ! -f "$script" ]]; then
     local base_url="${SHARED_COVERAGE_SCRIPTS_URL:-$DEFAULT_SCRIPTS_URL}"
-    merger_tmp="$(mktemp)" || return 1
-    curl -fsSL --retry 3 -o "$merger_tmp" "$base_url/merge_coverage.py" \
-      || return 1
-    script="$merger_tmp"
+    script="$tmp_dir/merge_coverage.py"
+    curl -fsSL --retry 3 -o "$script" "$base_url/merge_coverage.py" || return 1
   fi
   python3 "$script" "$out" "$@"
 }
 
 if (( ${#reports[@]} == 1 )); then
   upload_report "${reports[0]}"
-elif merged="$(mktemp)" && merge_xml_reports "$merged" "${reports[@]}"; then
+elif merge_xml_reports "$tmp_dir/merged.xml" "${reports[@]}"; then
   echo "Merged ${#reports[@]} coverage reports into a single upload"
-  upload_report "$merged"
+  upload_report "$tmp_dir/merged.xml"
 else
+  echo "Could not merge coverage reports; uploading individually"
   for report in "${reports[@]}"; do
     upload_report "$report" --partial
   done
