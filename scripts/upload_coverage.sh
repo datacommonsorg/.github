@@ -102,7 +102,10 @@ function upload_report {
 function merge_xml_reports {
   local out="$1"
   shift
-  command -v python3 > /dev/null 2>&1 || return 1
+  # cloud-sdk:slim does not put python3 on PATH; fall back to gcloud's bundled one.
+  local python_bin
+  python_bin="$(command -v python3 || gcloud info --format='value(basic.python_location)' 2> /dev/null)" || return 1
+  [[ -x "$python_bin" ]] || return 1
   local script
   script="$(dirname "${BASH_SOURCE[0]}")/merge_coverage.py"
   if [[ ! -f "$script" ]]; then
@@ -110,7 +113,7 @@ function merge_xml_reports {
     script="$tmp_dir/merge_coverage.py"
     curl -fsSL --retry 3 -o "$script" "$base_url/merge_coverage.py" || return 1
   fi
-  python3 "$script" "$out" "$@"
+  "$python_bin" "$script" "$out" "$@"
 }
 
 if (( ${#reports[@]} == 1 )); then
