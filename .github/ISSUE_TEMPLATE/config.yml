@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Get help using Data Commons
+    url: https://docs.datacommons.org/
+    about: For how-to questions, check the documentation or email support@datacommons.org.
+  - name: Host your own data with Data Commons Platform
+    url: https://docs.datacommons.org/dcp/
+    about: Learn how to run your own instance and decide who can access your data.
+  - name: Report a security vulnerability privately
+    url: https://github.com/datacommonsorg/.github/blob/main/SECURITY.md
+    about: Follow the security policy instead of opening a public issue or pull request.

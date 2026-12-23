@@ -1,0 +1,72 @@
+name: Design proposal
+description: Discuss a major change with maintainers before you start implementing it.
+title: "[Proposal] "
+labels: ["status:triage", "type:design-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this request for comments (RFC) for core architecture changes, public API extensions, large tools, new data pipelines, or shared schema extensions. Just suggesting a dataset? Choose **Data issue or request**.
+
+        If a [discussion already exists](https://github.com/search?q=org%3Adatacommonsorg&type=issues), add your proposal there. Wait for maintainer agreement before writing code. Short answers are welcome. Identify open questions rather than guessing.
+
+        **Example title:** Refresh district air quality data annually while preserving prior releases
+
+        This proposal is public. Remove credentials, personal information, private data, and internal links. [Report security vulnerabilities privately](https://github.com/datacommonsorg/.github/blob/main/SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: What would change?
+      multiple: true
+      options:
+        - Core architecture, API, or tooling
+        - Data import or update pipeline
+        - Shared schema or statistical variables
+        - Other substantial change
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What problem would this solve, and for whom?
+      description: Give one use case, the outcome you want, and one thing this proposal won't address. Explain who else could benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: How would it work?
+      description: |
+        Walk through one example. Address only the relevant details:
+
+        - **Architecture, API, or tool:** Show an input and output or a short data flow. Identify new interfaces, dependencies, and effects on existing users.
+        - **Data import:** Link the publisher and [license](https://github.com/datacommonsorg/data/blob/master/LICENSING_POLICY.md). Describe coverage, how source fields map to Data Commons, how users can trace a value to its source, and how updates work.
+        - **Schema:** Show an example entity, property, or statistical variable. Explain how existing queries and data would be affected.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What alternatives did you consider?
+      description: Could an existing feature, a smaller change, or a separate tool meet the need? Explain the tradeoff.
+    validations:
+      required: true
+  - type: textarea
+    id: maintenance
+    attributes:
+      label: How would we test and maintain it?
+      description: Describe how to verify correctness, who could maintain it, and any migration or recovery steps. For an experiment, say how we'd decide whether to adopt it.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: What decision do you need from maintainers?
+      description: Link related discussions and flag the questions you'd most like answered before you start.
+      placeholder: Should each annual release be a separate source, or should the importer update the existing series? We can maintain the importer, but we'd like agreement on how to represent revisions first.
+  - type: markdown
+    attributes:
+      value: |
+        Maintainers identify reviewers and record the decision in the public thread. Agreement on a design doesn't guarantee a merge.
+
+        We aim to acknowledge and classify new issues within one business day. [What happens next?](https://github.com/datacommonsorg/.github/blob/main/CONTRIBUTING.md#what-happens-next)

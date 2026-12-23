@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a problem with the website, DCP, an API, a library, a tool, or the docs.
+title: "[Bug] "
+labels: ["status:triage", "type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping us track this down. You don't need to know what caused the problem. A specific example helps us reproduce it.
+
+        [Search existing issues](https://github.com/search?q=org%3Adatacommonsorg&type=issues) first. If a value looks wrong or data is missing, choose **Data issue or request**.
+
+        **Example title:** CSV download omits the second county shown in a chart
+
+        This report is public. Remove credentials, personal information, private data, and internal links. [Report security vulnerabilities privately](https://github.com/datacommonsorg/.github/blob/main/SECURITY.md).
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: Tell us what you were trying to do, what went wrong, and how it affected your work.
+      placeholder: The chart shows two counties, but the CSV contains only one. I expected both so I could compare them in a spreadsheet.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Share a public link, the steps you took, or a small query or command. If it only happens sometimes, tell us when you last saw it.
+      placeholder: |
+        1. Open a population chart and select two counties for the same year.
+        2. Download the CSV.
+        3. Compare its rows with the chart.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Where did this happen?
+      description: Tell us whether you used datacommons.org, your own Data Commons Platform (DCP) instance, an API, a client library, or the docs. Include a version, browser, or operating system if relevant.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: A short error message, a screenshot with sensitive details removed, or the last version that worked can help. Please don't paste full logs.
+  - type: markdown
+    attributes:
+      value: We aim to acknowledge and classify new issues within one business day. [What happens next?](https://github.com/datacommonsorg/.github/blob/main/CONTRIBUTING.md#what-happens-next)

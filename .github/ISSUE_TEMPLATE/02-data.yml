@@ -1,0 +1,52 @@
+name: Data issue or request
+description: Flag a questionable value, report missing data, or suggest a dataset for datacommons.org.
+title: "[Data] "
+labels: ["status:triage", "type:data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the data. [Search existing issues](https://github.com/search?q=org%3Adatacommonsorg&type=issues) first. You don't need to know a Data Commons identifier or write an importer.
+
+        To host data yourself or restrict access, see [Build your own Data Commons](https://docs.datacommons.org/dcp/). To build a new import pipeline for the project, choose **Design proposal**.
+
+        **Example title:** Add annual district-level air quality measurements from the state monitoring network
+
+        This report is public. Share public links, not files. Remove credentials, personal information, private data, and internal links. [Report security vulnerabilities privately](https://github.com/datacommonsorg/.github/blob/main/SECURITY.md).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would you like us to look at?
+      options:
+        - An incorrect or inconsistent value
+        - Missing or outdated data
+        - A new dataset
+        - Something else about the data
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What did you find, or what data do you need?
+      description: For a discrepancy, tell us what you saw and what you expected. For a new dataset, tell us what it measures, who would use it, and how.
+      placeholder: |
+        Discrepancy: The county's 2022 population differs from the publisher's figure for the same year.
+        New dataset: Our agency publishes annual air quality measurements by district. Researchers want to compare them with population trends.
+    validations:
+      required: true
+  - type: textarea
+    id: coverage
+    attributes:
+      label: Which places, dates, and measurements are involved?
+      description: A chart link, place name, year, variable, and units can help us identify the series. Use plain names or IDs, whichever you have.
+  - type: textarea
+    id: source
+    attributes:
+      label: Where can we check the source?
+      description: Link to the publisher's public table or release. If you're suggesting a dataset, include its terms of use and update frequency if known. Please share links rather than uploading files.
+  - type: markdown
+    attributes:
+      value: |
+        We consider the source, coverage, [licensing terms](https://github.com/datacommonsorg/data/blob/master/LICENSING_POLICY.md), and upkeep. A suggestion doesn't guarantee publication.
+
+        We aim to acknowledge and classify new issues within one business day. [What happens next?](https://github.com/datacommonsorg/.github/blob/main/CONTRIBUTING.md#what-happens-next)
