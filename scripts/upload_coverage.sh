@@ -117,21 +117,33 @@ def merge_cobertura(entries):
   out = ET.Element("coverage")
   packages = ET.SubElement(out, "packages")
   covered = valid = 0
+  branches_covered = branches_valid = 0
   for root, prefix in entries:
     covered += int(root.get("lines-covered") or 0)
     valid += int(root.get("lines-valid") or 0)
+    branches_covered += int(root.get("branches-covered") or 0)
+    branches_valid += int(root.get("branches-valid") or 0)
     for pkg in root.findall(".//package"):
       if prefix:
         for cls in pkg.findall(".//class"):
           cls.set("filename", prefix + cls.get("filename", ""))
       packages.append(pkg)
   out.set("line-rate", f"{covered / valid:.6f}" if valid else "0")
+  out.set(
+      "branch-rate",
+      f"{branches_covered / branches_valid:.6f}" if branches_valid else "0",
+  )
+  out.set("lines-covered", str(covered))
+  out.set("lines-valid", str(valid))
+  out.set("branches-covered", str(branches_covered))
+  out.set("branches-valid", str(branches_valid))
   return out
 
 
 def merge_jacoco(entries):
   out = ET.Element("report", {"name": "merged"})
   seen = set()
+  counters = {}
   for root, prefix in entries:
     base = prefix.rstrip("/")
     for pkg in root.findall("package"):
@@ -145,6 +157,21 @@ def merge_jacoco(entries):
           return None
         seen.add(key)
       out.append(pkg)
+    for counter in root.findall("counter"):
+      ctype = counter.get("type")
+      if not ctype:
+        continue
+      missed, covered = counters.get(ctype, (0, 0))
+      counters[ctype] = (
+          missed + int(counter.get("missed") or 0),
+          covered + int(counter.get("covered") or 0),
+      )
+  for ctype, (missed, covered) in counters.items():
+    ET.SubElement(
+        out,
+        "counter",
+        {"type": ctype, "missed": str(missed), "covered": str(covered)},
+    )
   return out
 
 
@@ -156,7 +183,7 @@ def main():
     path, _, prefix = spec.partition(":")
     try:
       root = ET.parse(path).getroot()
-    except ET.ParseError:
+    except (ET.ParseError, OSError):
       return 1
     report_fmt = detect_format(root)
     if report_fmt is None or (fmt is not None and report_fmt != fmt):
